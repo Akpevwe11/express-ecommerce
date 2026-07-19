@@ -1,0 +1,38 @@
+---
+description: Single-vendor Express ecommerce REST API project context
+alwaysApply: true
+---
+
+# Project Overview
+
+Build a **single-vendor** ecommerce REST API with Express.js. One store owner; no multi-tenant marketplace.
+
+## Stack defaults
+
+- Node.js + Express.js (CommonJS or ESM — match existing `package.json`)
+- MongoDB + Mongoose unless the repo already uses another store
+- JWT auth for customers and admin
+- `dotenv` for config; never commit secrets
+
+## Architecture
+
+```
+src/
+  config/        # env, db, app constants
+  models/        # Mongoose schemas
+  routes/        # thin route definitions
+  controllers/   # request/response handling
+  services/      # business logic
+  middleware/    # auth, validation, errors
+  utils/         # helpers (no business rules)
+  app.js         # express app setup
+  server.js      # listen + DB connect
+```
+
+- Keep routes thin; put business logic in services
+- Controllers validate input shape, call services, return HTTP responses
+- Prefer `/api/v1/...` versioned paths
+
+## Domain scope
+
+Products, categories, cart, orders, payments (stub or provider), customers, admin catalog/order management. No seller onboarding or multi-vendor splits.

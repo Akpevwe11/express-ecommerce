@@ -1,0 +1,47 @@
+---
+description: Express route, controller, and middleware conventions
+globs: "{src,routes,controllers,middleware,services}/**/*.{js,ts}"
+alwaysApply: false
+---
+
+# Express API Conventions
+
+## Routes
+
+- One router per resource: `routes/product.routes.js`
+- Mount under `/api/v1`
+- Use HTTP verbs correctly: GET list/detail, POST create, PUT/PATCH update, DELETE remove
+
+```js
+// ✅ GOOD
+router.get('/', productController.list);
+router.get('/:id', productController.getById);
+router.post('/', protect, admin, productController.create);
+```
+
+## Controllers
+
+- Async handlers; never leave unhandled promise rejections
+- Pass errors to `next(err)` — do not send ad-hoc error HTML
+- Return JSON only
+
+```js
+// ❌ BAD
+try { ... } catch (e) { res.status(500).send(e.message); }
+
+// ✅ GOOD
+try {
+  const product = await productService.create(req.body);
+  res.status(201).json({ success: true, data: product });
+} catch (err) {
+  next(err);
+}
+```
+
+## Middleware order
+
+`helmet` → cors → json parser → routes → 404 → centralized error handler
+
+## Validation
+
+Validate body/params/query with a schema library (e.g. Zod or Joi) in middleware before controllers.

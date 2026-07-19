@@ -1,0 +1,30 @@
+---
+description: Auth, roles, and security practices for the ecommerce API
+globs: "{src/middleware,src/routes,src/controllers,middleware,routes,controllers}/**/*.{js,ts}"
+alwaysApply: false
+---
+
+# Auth & Security
+
+## Auth
+
+- JWT access tokens (Bearer header); optional refresh token if implemented
+- Password hashing with bcrypt (or argon2); never log passwords or tokens
+- Roles: `customer` | `admin` — admin-only for catalog writes and order management
+
+```js
+// ✅ Protect then authorize
+router.post('/products', protect, authorize('admin'), createProduct);
+router.get('/orders/me', protect, listMyOrders);
+```
+
+## Security middleware
+
+- `helmet`, strict CORS allowlist, rate limit auth and checkout routes
+- Sanitize ObjectIds; reject invalid IDs with `400`
+- Never trust client-sent prices or totals — recompute server-side
+
+## Secrets
+
+- Read from `process.env`; fail fast if required vars missing in production
+- Do not commit `.env`; document keys in `.env.example` only

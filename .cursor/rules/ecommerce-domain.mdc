@@ -1,0 +1,35 @@
+---
+description: Single-vendor ecommerce domain models and business rules
+globs: "{src/models,src/services,models,services}/**/*.{js,ts}"
+alwaysApply: false
+---
+
+# Ecommerce Domain
+
+## Core resources
+
+| Resource   | Notes |
+|-----------|--------|
+| Product   | name, slug, price, stock, images, category, isActive |
+| Category  | name, slug, parent optional |
+| User      | customer vs admin role |
+| Cart      | per authenticated user; line items with qty |
+| Order     | snapshot of items, totals, status, shipping address |
+| Payment   | status linked to order; do not store raw card data |
+
+## Business rules
+
+- Single vendor: no `sellerId` on products; admin owns the catalog
+- Decrement stock when an order is confirmed; reject if insufficient stock
+- Order line items store price snapshots (do not rely on live product price later)
+- Cart is mutable; orders are append-only status transitions
+- Order statuses: `pending` → `paid` → `shipped` → `delivered` (plus `cancelled`)
+
+## Money
+
+- Store money as integer cents (or Decimal128), never float for totals
+- Currency: single store currency (e.g. `USD`) unless explicitly multi-currency
+
+## Soft deletes
+
+Prefer `isActive: false` for products/categories over hard delete when orders reference them.

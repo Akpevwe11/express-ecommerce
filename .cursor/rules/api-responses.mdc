@@ -1,0 +1,41 @@
+---
+description: Consistent JSON response and error shape for the REST API
+globs: "{src,routes,controllers,middleware}/**/*.{js,ts}"
+alwaysApply: false
+---
+
+# API Response Shape
+
+## Success
+
+```json
+{
+  "success": true,
+  "data": {},
+  "meta": { "page": 1, "limit": 20, "total": 100 }
+}
+```
+
+- `data` is an object or array; omit `meta` when not paginating
+- Use `201` for creates, `204` for deletes with no body, `200` otherwise
+
+## Errors
+
+```json
+{
+  "success": false,
+  "error": {
+    "message": "Product not found",
+    "code": "PRODUCT_NOT_FOUND",
+    "details": []
+  }
+}
+```
+
+- Map domain errors to status codes in one error middleware (`400`, `401`, `403`, `404`, `409`, `422`, `500`)
+- Never leak stack traces or DB errors in production responses
+- Validation failures use `422` (or `400`) with field-level `details`
+
+## Listing
+
+Support `page`, `limit`, and stable sort (`sort=-createdAt`). Cap `limit` (e.g. max 100).
